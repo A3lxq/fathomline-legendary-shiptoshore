@@ -1,0 +1,43 @@
+#cloud-config
+# First-boot configuration for the "fathomline-legendary-shiptoshore"
+# CTF VM (Fathomline series). Native build -- a real asterisk (chan_sip)
+# PBX handling ship-to-shore VoIP, enumerable the classic SIPVicious way
+# once alwaysauthreject is off, plus a real mosquitto MQTT broker with no
+# auth/ACL. This file only establishes accounts, packages, and SSH policy;
+# vm/scripts/remote-provision.sh (run over SSH) deploys the actual
+# challenge.
+
+hostname: fathomline-shiptoshore
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDoGgYt/mkXOaLoZ8pm77A4IOhJn3mAI9XNwSKHKgbdd ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: true
+disable_root: true
+
+package_update: true
+package_upgrade: false
+packages:
+  - asterisk
+  - mosquitto
+  - mosquitto-clients
+  - openssh-server
+  - sudo
+  - python3
+  - tcpdump
+  - procps
+  - iproute2
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]
