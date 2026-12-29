@@ -3,7 +3,8 @@
 Deterministic per-deployment flag generator for fathomline-legendary-shiptoshore.
 
 Flags are HMAC-SHA256(secret, "<box_id>:<flag_number>"), truncated to 10 hex
-chars, wrapped as HLC{...} -- same scheme every other box uses.
+chars, wrapped in FLAG_PREFIX (an env var, default "HLC" for
+backward compat) -- same scheme every other box uses.
 
 Also derives the box's one non-flag secret: the 6-digit engine-override PIN
 relayed as real RFC4733/2833 DTMF tones inside the SIP/RTP call traffic
@@ -19,11 +20,12 @@ import os
 import sys
 
 BOX_ID = "fathomline-legendary-shiptoshore"
+FLAG_PREFIX = os.environ.get("FLAG_PREFIX", "HLC")
 
 
 def flag_for(n: int, secret: str) -> str:
     digest = hmac.new(secret.encode(), f"{BOX_ID}:{n}".encode(), hashlib.sha256).hexdigest()
-    return f"HLC{{{digest[:10]}}}"
+    return f"{FLAG_PREFIX}{{{digest[:10]}}}"
 
 
 def pin_for(secret: str) -> str:
