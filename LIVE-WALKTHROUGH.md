@@ -15,10 +15,17 @@ Nothing below is simulated; every value is copied from that run.
 cd vm
 ./scripts/box.sh
 ```
-Standalone Docker is also supported (see README.md) -- same real
-services, same flags, the only difference being who captures the
-RTP (the player's own softphone host either way; this box needs no
-raw-capture privilege on the target).
+**This walkthrough was performed against the standalone VM/OVA export
+build, which intentionally uses a single fixed release secret (see
+"All 10 flags" below) -- that's the right design for a downloadable
+OVA image, not a live-instance bug.** Standalone Docker is also
+supported (see README.md) -- same real services and techniques, but
+NOT the same flag values: the orchestrator-hosted platform provisions
+this box via its Docker backend with a real per-team `CTF_SECRET`,
+so each team's flags differ, confirmed live. If you're playing this
+box on the real platform rather than a downloaded OVA, reuse the
+techniques below but expect your own flag values to differ from
+what's printed here.
 
 ## Flag 1 -- SIP banner grab (svmap-style)
 
